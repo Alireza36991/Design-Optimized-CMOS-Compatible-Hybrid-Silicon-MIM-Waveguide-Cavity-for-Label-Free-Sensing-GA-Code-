@@ -3,27 +3,27 @@ import matplotlib.pyplot as plt
 import importlib.util
 import os
 import random
-# Load the Lumapi module dynamically
+
 spec = importlib.util.spec_from_file_location("lumapi", r"C:\\Program Files\\Lumerical\\v222\api\\python\\Lumapi.py")
 lumapi = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(lumapi)
 
-# Add the directory containing the Lumerical API DLLs to the system path
+
 dll_dir = r"C:\\Program Files\\Lumerical\\v222\\api\\python"
 os.add_dll_directory(dll_dir)
 
-# Genetic Algorithm parameters
+
 population_size = 2
 mutation_rate = 0.1
 num_generations = 2
 
 def run_simulation(index, x, y, z):
-    # Create an instance of the FDTD class
+ 
     fdtd = lumapi.FDTD()
 
     WL_Start = 2400e-9
     WL_Stop = 2800e-9
-    # FDTD Region
+   
     fdtd.addfdtd();
     fdtd.set("x", -10766.6e-9)
     fdtd.set("x span", 4759.39e-9)
@@ -36,10 +36,10 @@ def run_simulation(index, x, y, z):
     fdtd.set("dx", 20e-9)
     fdtd.set("dy", 20e-9)
 
-    # Source
+ 
     fdtd.addmode();
     fdtd.set("x", -12432e-9)
-    # fdtd.set("x span", 0.0)
+   
     fdtd.set("y", 210.5e-9)
     fdtd.set("y span", 1334e-9)
     fdtd.set("z", 598e-9)
@@ -47,21 +47,21 @@ def run_simulation(index, x, y, z):
     fdtd.set("injection axis", "x")
     fdtd.set("wavelength start", WL_Start)
     fdtd.set("wavelength stop", WL_Stop)
-    # fdtd.set("mode selection", "user select")
+  
 
-    # Monitor
+
     fdtd.addpower();
     fdtd.set("name", "field_profile2")
     fdtd.set("simulation type", "2D Z-normal")
     fdtd.set("monitor type", 3)  # linear y
     fdtd.set("x", -9200e-9)
-    # fdtd.set("x span",0);
+ 
     fdtd.set("y", 245e-9)
     fdtd.set("y span", 1402e-9)
     fdtd.set("z", 598e-9)
     fdtd.setglobalmonitor("frequency points", 200)
 
-    # Add material
+  
     mymaterial = fdtd.addmaterial("(n,k) Material")
     fdtd.setmaterial(mymaterial, "name", "Core")
     fdtd.setmaterial("Core", "Refractive Index", index)
@@ -122,7 +122,7 @@ def run_simulation(index, x, y, z):
 
 
 
-    # ... (All the code adding the structures and setting their materials)
+
 
     fdtd.save("Ring Resonator.fsp")
     fdtd.run()
@@ -140,7 +140,7 @@ def objective_function(x, y, z):
     results = {}
 
     for index in indices:
-        # Set the refractive index
+     
         Lambda, t = run_simulation(index, x, y, z)
         results[index] = {'Lambda': Lambda, 't': t}
 
@@ -152,7 +152,7 @@ def objective_function(x, y, z):
         trans_below_02 = t[mask_below_02]
         indices_below_02 = mask_below_02[0]
 
-    # Create lists to store the wavelengths
+    
     wavelengths_133 = []
     wavelengths_136 = []
 
@@ -186,13 +186,13 @@ def objective_function(x, y, z):
 
             wavelength_counter += 1
 
-            # Append the wavelengths to the appropriate list
+          
             if index == 1.33:
                 wavelengths_133.append(filtered_wavelengths[i])
             elif index == 1.36:
                 wavelengths_136.append(filtered_wavelengths[i])
 
-        # print("\n")
+    
         print("Transmission values below 0.2:", trans_below_02)
         print(f"Generation {generation+1}:")
         for individual in population:
@@ -201,7 +201,7 @@ def objective_function(x, y, z):
        
 
 
-    # Calculate the maximum difference and sensitivity
+    
     if wavelengths_133 and wavelengths_136:
        max_difference = max(abs(wavelengths_136[i] - wavelengths_133[i]) for i in range(min(len(wavelengths_133), len(wavelengths_136))))
 
@@ -213,7 +213,7 @@ def objective_function(x, y, z):
            return sensitivity
            
     else:
-    # Handle the case when one or both lists are empty
+
          return 0  # Or any other appropriate value
   
 
